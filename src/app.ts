@@ -1,0 +1,38 @@
+import express from "express";
+import type {
+  TApplication,
+  TRequest,
+  TResponse,
+} from "./shared/types/express.types";
+import appRouter from "./app/routes";
+
+const app: TApplication = express();
+
+//parsers
+app.use(express.json());
+app.use(express.text());
+app.use(express.urlencoded({ extended: true }));
+
+//Application routes
+app.get("/", (req: TRequest, res: TResponse) => {
+  res.send("Vehicle Rental Application Running");
+});
+app.use("/api/v1", appRouter);
+
+//Global Error
+
+//Not Found Route
+app.use((req: TRequest, res: TResponse) => {
+  res.status(404).json({
+    success: false,
+    message: "Not Found",
+    errorMessages: [
+      {
+        path: req.originalUrl,
+        message: "API Not Found",
+      },
+    ],
+  });
+});
+
+export default app;
